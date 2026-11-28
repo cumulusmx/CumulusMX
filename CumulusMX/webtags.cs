@@ -3455,7 +3455,7 @@ namespace CumulusMX
 				return tagParams.Get("nv") ?? "-";
 			}
 
-			return CheckRcDp(CheckWindRunUnit(val, tagParams), tagParams, cumulus.RainDPlaces);
+			return CheckRcDp(CheckWindRunUnit(val, tagParams), tagParams, cumulus.WindRunDPlaces);
 		}
 
 		private string TagMonthAvgTotalSunHours(Dictionary<string, string> tagParams)

@@ -31,7 +31,7 @@ namespace CumulusMX
 			{"LowAppTemp", "LowAppTempTime"},
 			{"LowWindChill", "LowWindChillTime"},
 			{"HighDewPoint", "HighDewPointTime"},
-			{"LowDewPoint", "LowDewPoint"},
+			{"LowDewPoint", "LowDewPointTime"},
 			{"HighFeelsLike", "HighFeelsLikeTime"},
 			{"LowFeelsLike", "LowFeelsLikeTime"},
 			{"HighHumidex", "HighHumidexTime"},
