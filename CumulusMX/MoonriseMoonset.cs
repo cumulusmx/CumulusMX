@@ -2112,14 +2112,12 @@ namespace CumulusMX
 					bmp.Mutate(x => x.Resize(size, size));
 
 					// add a bit of meta data
-					if (bmp.Metadata.ExifProfile == null)
-					{
-						bmp.Metadata.ExifProfile = new ExifProfile();
-					}
+					var exif = bmp.Metadata.ExifProfile ?? new ExifProfile();
 					bmp.Metadata.ExifProfile.SetValue<string>(ExifTag.XPAuthor, "Cumulus MX");
 					bmp.Metadata.ExifProfile.SetValue<string>(ExifTag.XPTitle, DateTime.Now.ToString("yyyy:MM:dd HH:mm:ss"));
 					bmp.Metadata.ExifProfile.SetValue<string>(ExifTag.Software, "Cumulus MX");
 					bmp.Metadata.ExifProfile.SetValue<string>(ExifTag.DateTimeOriginal, DateTime.Now.ToString("yyyy:MM:dd HH:mm:ss"));
+					bmp.Metadata.ExifProfile = exif;
 
 					// finally save the image and clean-up
 					Program.cumulus.LogDebugMessage("CreateMoonImage: Saving new image to: " + (destination ?? "./web/moon.png"));
