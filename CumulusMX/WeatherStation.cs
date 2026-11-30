@@ -802,10 +802,11 @@ namespace CumulusMX
 		{
 			if (cumulus.LaserPrimarySnowSensor == 0) return;
 
-			var datefrom = ts.AddMinutes(-30);
-			var dateto = ts;
+			// the last 30 minutes, in Unix time as the log's field 2, so the repeated hour after the clocks go back is in order
+			var dateto = ts.ToUnixTime();
+			var datefrom = dateto - 30 * 60;
 			var entrydate = datefrom;
-			var filedate = datefrom;
+			var filedate = datefrom.LocalFromUnixTime();
 			var logFile = cumulus.GetExtraLogFileName(filedate);
 			var finished = false;
 
@@ -834,7 +835,7 @@ namespace CumulusMX
 									continue;
 
 								var rec = new ExtraLogFileRec(line);
-								entrydate = rec.DateTime;
+								entrydate = rec.UnixTimestamp;
 
 								if (entrydate >= datefrom && entrydate <= dateto)
 								{
@@ -842,7 +843,7 @@ namespace CumulusMX
 									{
 										if (rec.LaserDepth[i].HasValue)
 										{
-											_ = SnowDepthAverage[i].Update(entrydate, rec.LaserDepth[i].Value);
+											_ = SnowDepthAverage[i].Update(rec.DateTime, rec.LaserDepth[i].Value);
 										}
 									}
 								}
@@ -868,7 +869,7 @@ namespace CumulusMX
 					}
 				}
 
-				if (entrydate >= dateto || filedate > dateto.AddMonths(1))
+				if (entrydate >= dateto || filedate > ts.AddMonths(1))
 				{
 					finished = true;
 				}
@@ -10363,11 +10364,12 @@ namespace CumulusMX
 
 		private void LoadRecentFromDataLogs(DateTime ts)
 		{
-			// Recent data goes back a week
-			var datefrom = ts.AddDays(-cumulus.RecentDataDays);
-			var dateto = ts;
+			// Recent data goes back a week. In Unix time, as the log's field 2, so the repeated hour after the clocks go back is in order
+			var filedate = ts.AddDays(-cumulus.RecentDataDays);
+			var datefrom = filedate.ToUnixTime();
+			var dateto = ts.ToUnixTime();
 			var entrydate = datefrom;
-			var filedate = datefrom;
+
 			var logFile = cumulus.GetLogFileName(filedate);
 			var finished = false;
 			var numtoadd = 0;
@@ -10380,7 +10382,7 @@ namespace CumulusMX
 			// try and find the first entry in the database
 			try
 			{
-				var start = RecentDataDb.ExecuteScalar<long>("select MAX(Timestamp) from RecentData").LocalFromUnixTime();
+				var start = RecentDataDb.ExecuteScalar<long>("select MAX(Timestamp) from RecentData");
 				if (datefrom < start)
 					datefrom = start;
 			}
@@ -10414,13 +10416,13 @@ namespace CumulusMX
 									continue;
 
 								var rec = new LogFileRec(line);
-								entrydate = rec.DateTime;
+								entrydate = rec.UnixTimestamp;
 
 								if (entrydate >= datefrom && entrydate <= dateto)
 								{
 									rowsToAdd.Add(new RecentData()
 									{
-										DateTime = entrydate,
+										Timestamp = entrydate,
 										DewPoint = rec.OutdoorDewpoint,
 										HeatIndex = rec.HeatIndex ?? 0,
 										Humidity = rec.OutdoorHumidity,
@@ -10483,7 +10485,7 @@ namespace CumulusMX
 
 				}
 
-				if (entrydate >= dateto || filedate > dateto.AddMonths(1))
+				if (entrydate >= dateto || filedate > ts.AddMonths(1))
 				{
 					finished = true;
 				}
@@ -10499,10 +10501,11 @@ namespace CumulusMX
 
 		private void LoadRecentAqFromDataLogs(DateTime ts)
 		{
-			var datefrom = ts.AddDays(-cumulus.RecentDataDays);
-			var dateto = ts;
+			// in Unix time, as the logs' field 2, so the repeated hour after the clocks go back is in order
+			var filedate = ts.AddDays(-cumulus.RecentDataDays);
+			var datefrom = filedate.ToUnixTime();
+			var dateto = ts.ToUnixTime();
 			var entrydate = datefrom;
-			var filedate = datefrom;
 			string logFile;
 			var finished = false;
 			var updatedCount = 0;
@@ -10513,8 +10516,8 @@ namespace CumulusMX
 			// try and find the first entry in the database that has a "blank" AQ entry (PM2.5 or PM10 = -1)
 			try
 			{
-				var start = RecentDataDb.ExecuteScalar<long>("select Timestamp from RecentData where Pm2p5=-1 or Pm10=-1 order by Timestamp limit 1").LocalFromUnixTime();
-				if (start == DateTime.MinValue)
+				var start = RecentDataDb.ExecuteScalar<long>("select Timestamp from RecentData where Pm2p5=-1 or Pm10=-1 order by Timestamp limit 1");
+				if (start.LocalFromUnixTime() == DateTime.MinValue)
 					return;
 
 				if (datefrom < start)
@@ -10562,7 +10565,7 @@ namespace CumulusMX
 								// process each record in the file
 								linenum++;
 								var st = new List<string>(line.Split(','));
-								entrydate = long.Parse(st[1]).LocalFromUnixTime();
+								entrydate = long.Parse(st[1]);
 
 								if (entrydate >= datefrom && entrydate <= dateto)
 								{
@@ -10596,7 +10599,7 @@ namespace CumulusMX
 
 									if (double.TryParse(str2p5, NumberStyles.Number, inv, out pm2p5) && double.TryParse(str10, NumberStyles.Number, inv, out pm10))
 									{
-										UpdateRecentDataAqEntry(entrydate, pm2p5, pm10);
+										UpdateRecentDataAqEntry(entrydate.LocalFromUnixTime(), pm2p5, pm10);
 										updatedCount++;
 									}
 								}
@@ -10623,7 +10626,7 @@ namespace CumulusMX
 					}
 				}
 
-				if (entrydate >= dateto || filedate > dateto.AddMonths(1))
+				if (entrydate >= dateto || filedate > ts.AddMonths(1))
 				{
 					finished = true;
 				}

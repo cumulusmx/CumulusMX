@@ -3845,9 +3845,10 @@ namespace CumulusMX
 
 			hourQueue.Enqueue(lastrain);
 
-			var hoursago = ts.AddHours(-1);
+			// the last hour and 24 hours of real time, across a clock change too
+			var hoursago = ts.ToUniversalTime().AddHours(-1);
 
-			while ((hourQueue.Count > 0) && (hourQueue.Peek().Timestamp < hoursago))
+			while ((hourQueue.Count > 0) && (hourQueue.Peek().Timestamp.ToUniversalTime() < hoursago))
 			{
 				// the oldest entry is older than 1 hour ago, delete it
 				hourQueue.Dequeue();
@@ -3855,9 +3856,9 @@ namespace CumulusMX
 
 			h24Queue.Enqueue(lastrain);
 
-			hoursago = ts.AddHours(-24);
+			hoursago = ts.ToUniversalTime().AddHours(-24);
 
-			while ((h24Queue.Count > 0) && (h24Queue.Peek().Timestamp < hoursago))
+			while ((h24Queue.Count > 0) && (h24Queue.Peek().Timestamp.ToUniversalTime() < hoursago))
 			{
 				// the oldest entry is older than 24 hours ago, delete it
 				h24Queue.Dequeue();

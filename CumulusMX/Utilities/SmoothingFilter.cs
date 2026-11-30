@@ -60,6 +60,9 @@ namespace CumulusMX
 		/// </summary>
 		public double Update(DateTime timestamp, double newVal)
 		{
+			// real time between readings, across a clock change too
+			timestamp = timestamp.ToUniversalTime();
+
 			if (!initialised)
 			{
 				lastAvg = newVal;
