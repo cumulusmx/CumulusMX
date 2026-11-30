@@ -82,6 +82,12 @@ namespace CumulusMX
 			}
 		}
 
+		// Nullable overload - returns the "nv" tag parameter (or "-") when there is no value
+		private static string CheckRcDp(double? val, Dictionary<string, string> tagParams, int decimals, string format = null)
+		{
+			return val.HasValue ? CheckRcDp(val.Value, tagParams, decimals, format) : tagParams.Get("nv") ?? "-";
+		}
+
 		private static string CheckRcDp(decimal val, Dictionary<string, string> tagParams, int decimals)
 		{
 			string ret;
@@ -4234,7 +4240,7 @@ namespace CumulusMX
 			}
 		}
 
-		private static IEnumerable<(int Year, int Days, int ValidDays, double Average)> AnnualDiagnosticsAvg(IEnumerable<DayFileRec> source, Func<DayFileRec, bool> validSelector, Func<DayFileRec, double> valueSelector)
+		private static IEnumerable<(int Year, int Days, int ValidDays, double? Average)> AnnualDiagnosticsAvg(IEnumerable<DayFileRec> source, Func<DayFileRec, bool> validSelector, Func<DayFileRec, double> valueSelector)
 		{
 			return source
 				.GroupBy(d => d.Date.Year)
@@ -4242,7 +4248,8 @@ namespace CumulusMX
 					Year: g.Key,
 					Days: g.Count(),
 					ValidDays: g.Count(validSelector),
-					Average: g.Where(validSelector).Average(valueSelector)
+					// nullable so a year with no valid records does not throw
+					Average: g.Where(validSelector).Average(d => (double?) valueSelector(d))
 				))
 				.OrderBy(x => x.Year);
 		}
@@ -4289,10 +4296,10 @@ namespace CumulusMX
 
 				var avg = station.DayFile
 					.GroupBy(d => d.Date.Year)
-					.Where(g => g.Count() > minDays)
-					.Average(g => g.Average(Temp));
+					.Where(g => g.Count() >= minDays)
+					.Average(g => (double?) g.Average(Temp));
 
-				if (double.IsNaN(avg))
+				if (avg is double.NaN)
 				{
 					cumulus.LogErrorMessage("TagAllYearsTempAvg: Error - NaN");
 					return tagParams.Get("nv") ?? "-";
@@ -4337,10 +4344,10 @@ namespace CumulusMX
 
 				var avg = station.DayFile
 					.GroupBy(d => d.Date.Year)
-					.Where(g => g.Count() > minDays)
-					.Average(g => g.Sum(Rainfall));
+					.Where(g => g.Count() >= minDays)
+					.Average(g => (double?) g.Sum(Rainfall));
 
-				if (double.IsNaN(avg))
+				if (avg is double.NaN)
 				{
 					cumulus.LogErrorMessage("TagAllYearsRainfallAvg: Error - NaN");
 					return tagParams.Get("nv") ?? "-";
@@ -4385,10 +4392,10 @@ namespace CumulusMX
 
 				var avg = station.DayFile
 					.GroupBy(d => d.Date.Year)
-					.Where(g => g.Count() > minDays)
-					.Average(g => g.Sum(WindRun));
+					.Where(g => g.Count() >= minDays)
+					.Average(g => (double?) g.Sum(WindRun));
 
-				if (double.IsNaN(avg))
+				if (avg is double.NaN)
 				{
 					cumulus.LogErrorMessage("TagAllYearsWindRunAvg: Error - NaN");
 					return tagParams.Get("nv") ?? "-";
@@ -4435,10 +4442,10 @@ namespace CumulusMX
 				var avg = station.DayFile
 					.Where(d => d.Date.Year >= startYear)
 					.GroupBy(d => d.Date.Year)
-					.Where(g => g.Count() > minDays)
-					.Average(g => g.Sum(SunshineHours));
+					.Where(g => g.Count() >= minDays)
+					.Average(g => (double?) g.Sum(SunshineHours));
 
-				if (double.IsNaN(avg))
+				if (avg is double.NaN)
 				{
 					cumulus.LogErrorMessage("TagAllYearsSunshineAvg: Error - NaN");
 					return tagParams.Get("nv") ?? "-";
@@ -4483,10 +4490,10 @@ namespace CumulusMX
 
 				var avg = station.DayFile
 					.GroupBy(d => d.Date.Year)
-					.Where(g => g.Count(ValidET) > minDays)
-					.Average(g => g.Where(ValidET).Sum(ET));
+					.Where(g => g.Count(ValidET) >= minDays)
+					.Average(g => (double?) g.Where(ValidET).Sum(ET));
 
-				if (double.IsNaN(avg))
+				if (avg is double.NaN)
 				{
 					cumulus.LogErrorMessage("TagAllYearsTotalETAvg: Error - NaN");
 					return tagParams.Get("nv") ?? "-";
@@ -4530,10 +4537,10 @@ namespace CumulusMX
 
 				var avg = station.DayFile
 					.GroupBy(d => d.Date.Year)
-					.Where(g => g.Count() > minDays)
-					.Average(g => g.Max(ChillHours));
+					.Where(g => g.Count() >= minDays)
+					.Average(g => (double?) g.Max(ChillHours));
 
-				if (double.IsNaN(avg))
+				if (avg is double.NaN)
 				{
 					cumulus.LogErrorMessage("TagAllYearsTotalChillHoursAvg: Error - NaN");
 					return tagParams.Get("nv") ?? "-";
@@ -4603,10 +4610,10 @@ namespace CumulusMX
 
 				var dryDays = station.DayFile
 					.GroupBy(d => d.Date.Year)
-					.Where(g => g.Count() > minDays)
-					.Average(g => g.Count(Dry));
+					.Where(g => g.Count() >= minDays)
+					.Average(g => (double?) g.Count(Dry));
 
-				if (double.IsNaN(dryDays))
+				if (dryDays is double.NaN)
 				{
 					cumulus.LogErrorMessage("TagAllYearsDryDaysAvg: Error - NaN");
 					return tagParams.Get("nv") ?? "-";
@@ -4615,7 +4622,7 @@ namespace CumulusMX
 				{
 					var yrs = AnnualWetDryDiagnostics(station.DayFile, Dry);
 					var sb = new StringBuilder();
-					sb.AppendLine($"Average Count={dryDays} MinDays={minDays}");
+					sb.AppendLine($"Average Count={CheckRcDp(dryDays, tagParams, 1)} MinDays={minDays}");
 					foreach (var (Year, Days, ValidDays) in yrs)
 					{
 						sb.AppendLine($"{Year} Days:{Days} DryDays: {ValidDays} Inc:{(Days >= minDays)}");
@@ -4668,10 +4675,10 @@ namespace CumulusMX
 
 				var wetDays = station.DayFile
 					.GroupBy(d => d.Date.Year)
-					.Where(g => g.Count() > minDays)
-					.Average(g => g.Count(Wet));
+					.Where(g => g.Count() >= minDays)
+					.Average(g => (double?) g.Count(Wet));
 
-				if (double.IsNaN(wetDays))
+				if (wetDays is double.NaN)
 				{
 					cumulus.LogErrorMessage("TagAllYearsWetDaysAvg: Error - NaN");
 					return tagParams.Get("nv") ?? "-";
@@ -4680,7 +4687,7 @@ namespace CumulusMX
 				{
 					var yrs = AnnualWetDryDiagnostics(station.DayFile, Wet);
 					var sb = new StringBuilder();
-					sb.AppendLine($"Average Count={wetDays} MinDays={minDays}");
+					sb.AppendLine($"Average Count={CheckRcDp(wetDays, tagParams, 1)} MinDays={minDays}");
 					foreach (var (Year, Days, ValidDays) in yrs)
 					{
 						sb.AppendLine($"{Year} Days:{Days} WetDays: {ValidDays} Inc:{(Days >= minDays)}");
