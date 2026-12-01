@@ -10,6 +10,16 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 ---
 ---
 
+## [5.3.1 \[b5032\] - 2026-12-05][41]
+
+### Fixed
+
+- Davis VP2 rainfall jump after catch-up introduced in v5.3.0
+- The web tags AllYearsXXXX logging an error in MXdiags if insufficient data is found to create a result
+- Fixed some DST transition issues when prepopulating data from the logs at start-up, and Davis VP2 catch-up over the transition off DST
+
+---
+
 ## [5.3.0 \[b5031\] - 2026-11-30][40]
 
 ### New
@@ -1765,3 +1775,4 @@ Initial release of Cumulus MX which now runs under Microsoft .NET 8.0 and remove
 [38]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5027
 [39]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5029
 [40]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5031
+[41]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5032
