@@ -3169,6 +3169,10 @@ namespace CumulusMX
 
 		public string GetExtraTempGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.ExtraTemp.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var InvC = CultureInfo.InvariantCulture;
 			var sb = new StringBuilder("{", 10240);
@@ -3356,6 +3360,10 @@ namespace CumulusMX
 
 		public string GetExtraDewPointGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.ExtraDewPoint.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var InvC = CultureInfo.InvariantCulture;
 			var sb = new StringBuilder("{", 10240);
@@ -3542,6 +3550,10 @@ namespace CumulusMX
 
 		public string GetExtraHumGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.ExtraHum.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var sb = new StringBuilder("{", 10240);
 
@@ -3727,6 +3739,10 @@ namespace CumulusMX
 
 		public string GetSoilTempGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.SoilTemp.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var InvC = CultureInfo.InvariantCulture;
 			var sb = new StringBuilder("{", 10240);
@@ -3913,6 +3929,10 @@ namespace CumulusMX
 
 		public string GetSoilMoistGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.SoilMoist.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var sb = new StringBuilder("{", 10240);
 
@@ -4097,6 +4117,10 @@ namespace CumulusMX
 
 		public string GetSoilEcGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.SoilEc.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var sb = new StringBuilder("{", 10240);
 
@@ -4282,6 +4306,10 @@ namespace CumulusMX
 
 		public string GetLaserDepthGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.LaserDepth.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var InvC = CultureInfo.InvariantCulture;
 			var sb = new StringBuilder("{", 10240);
@@ -4636,6 +4664,10 @@ namespace CumulusMX
 
 		public string GetLeafWetnessGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.LeafWetness.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var InvC = CultureInfo.InvariantCulture;
 			var sb = new StringBuilder("{", 10240);
@@ -4822,6 +4854,10 @@ namespace CumulusMX
 
 		public string GetUserTempGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.UserTemp.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var InvC = CultureInfo.InvariantCulture;
 			var sb = new StringBuilder("{", 10240);
@@ -5008,6 +5044,10 @@ namespace CumulusMX
 
 		public string GetCo2SensorGraphData(bool incremental, bool local, DateTime? start = null, DateTime? end = null)
 		{
+			// nothing visible for this target - suppress incremental uploads
+			if (!cumulus.GraphOptions.Visible.CO2Sensor.IsVisible(local))
+				return incremental ? null : "{}";
+
 			var append = false;
 			var sb = new StringBuilder("{", 10240);
 

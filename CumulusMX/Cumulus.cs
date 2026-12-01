@@ -12070,7 +12070,7 @@ namespace CumulusMX
 							var remotefile = item.FileName;
 							LogDebugMessage($"{msgPrefix} Uploading graph data file ({(item.Incremental ? $"incremental from {item.LastDataTime:s}" : "full file")}): {item.FileName}");
 
-							if (string.IsNullOrEmpty(json))
+							if (string.IsNullOrEmpty(json) || json == "{}")
 							{
 								LogMessage($"{msgPrefix} Uploading to {item.FileName}. No {(item.Incremental ? "incremental" : "")} data found, skipping this upload");
 							}
