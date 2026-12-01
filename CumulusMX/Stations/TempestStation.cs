@@ -170,11 +170,11 @@ namespace CumulusMX.Stations
 
 				var rainrate = ConvertUnits.RainMMToUser((double) historydata.Precipitation) * (60d / historydata.ReportInterval);
 				rainfallToday += ConvertUnits.RainMMToUser((double) historydata.Precipitation);
-				var newRain = RainAccumulator.RainCounter + ConvertUnits.RainMMToUser((double) historydata.Precipitation);
+				var newRain = ConvertUnits.RainMMToUser((double) historydata.Precipitation);
 				cumulus.LogMessage(
 					$"TempestDoRainHist: New Precip: {historydata.Precipitation}, Type: {historydata.PrecipType}, Rate: {rainrate}, LocalDayRain: {historydata.LocalDayRain}, LocalRainChecked: {historydata.LocalRainChecked}, FinalRainChecked: {historydata.FinalRainChecked}");
 
-				DoRain(newRain, rainrate, timestamp);
+				DoRainIncrement(newRain, rainrate, timestamp);
 				cumulus.LogMessage(
 					$"TempestDoRainHist: Total Precip for Day: {rainfallToday}");
 
@@ -371,10 +371,10 @@ namespace CumulusMX.Stations
 						}
 						var rainrate = ConvertUnits.RainMMToUser((double) wp.Observation.Precipitation) * (60d / wp.Observation.ReportInterval);
 
-						var newRain = RainAccumulator.RainCounter + ConvertUnits.RainMMToUser((double) wp.Observation.Precipitation);
+						var newRain = ConvertUnits.RainMMToUser((double) wp.Observation.Precipitation);
 						cumulus.LogDebugMessage($"TempestDoRain: New Precip: {wp.Observation.Precipitation}, Type: {wp.Observation.PrecipType}, Rate: {rainrate}");
 
-						DoRain(newRain, rainrate, ts);
+						DoRainIncrement(newRain, rainrate, ts);
 						//cumulus.LogDebugMessage($"TempestDoRain: Total Precip for Day: {RainAccumulator.RainCounter}");
 
 						DoOutdoorDewpoint(-999, ts);

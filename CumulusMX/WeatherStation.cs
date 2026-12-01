@@ -7407,7 +7407,23 @@ namespace CumulusMX
 			}
 		}
 
+		/// <summary>
+		/// Process rain from a station that reports an absolute rainfall total (e.g. Davis LOOP annual rain)
+		/// </summary>
 		public void DoRain(double total, double rate, DateTime timestamp)
+		{
+			DoRain(total, false, rate, timestamp);
+		}
+
+		/// <summary>
+		/// Process rain from a source that reports the rainfall since the previous reading (e.g. logger archive records)
+		/// </summary>
+		public void DoRainIncrement(double increment, double rate, DateTime timestamp)
+		{
+			DoRain(increment, true, rate, timestamp);
+		}
+
+		private void DoRain(double value, bool isIncrement, double rate, DateTime timestamp)
 		{
 			var readingTS = cumulus.MeteoDate(timestamp);
 
@@ -7433,7 +7449,10 @@ namespace CumulusMX
 
 			var previoustotal = RainAccumulator.RainCounter;
 
-			RainAccumulator.ProcessReading(total);
+			if (isIncrement)
+				RainAccumulator.AddIncrement(value);
+			else
+				RainAccumulator.ProcessReading(value);
 
 			if (initialiseRainDayStart || initialiseMidnightRain)
 			{

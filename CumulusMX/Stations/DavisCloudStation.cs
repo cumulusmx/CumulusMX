@@ -2410,14 +2410,12 @@ namespace CumulusMX.Stations
 									{
 										cumulus.LogDebugMessage($"DecodeHistoric: Adding rain {rain.ToString(cumulus.RainFormat)}");
 									}
-									rain += RainAccumulator.RainCounter;
-
 									if (rainrate < 0)
 									{
 										rainrate = 0;
 									}
 
-									DoRain(rain, rainrate, lastRecordTime);
+									DoRainIncrement(rain, rainrate, lastRecordTime);
 								}
 								else
 								{
@@ -2988,14 +2986,12 @@ namespace CumulusMX.Stations
 										{
 											cumulus.LogDebugMessage($"DecodeHistoric: Adding rain {rain.ToString(cumulus.RainFormat)}");
 										}
-										rain += RainAccumulator.RainCounter;
-
 										if (rainrate < 0)
 										{
 											rainrate = 0;
 										}
 
-										DoRain(rain, rainrate, lastRecordTime);
+										DoRainIncrement(rain, rainrate, lastRecordTime);
 									}
 									else
 									{

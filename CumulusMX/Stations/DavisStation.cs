@@ -2478,7 +2478,7 @@ namespace CumulusMX.Stations
 										UpdateDegreeDays(interval);
 									}
 
-									var lastRain = ConvertRainClicksToUser(archiveData.Rainfall) + RainAccumulator.RainCounter;
+									var lastRain = ConvertRainClicksToUser(archiveData.Rainfall);
 									var lastRainrate = ConvertRainClicksToUser(archiveData.HiRainRate);
 
 									if (lastRainrate < 0)
@@ -2486,7 +2486,7 @@ namespace CumulusMX.Stations
 										lastRainrate = 0;
 									}
 
-									DoRain(lastRain, lastRainrate, preDayTS);
+									DoRainIncrement(lastRain, lastRainrate, preDayTS);
 								}
 
 								// Things that really "should" to be done before we reset the day because the roll-over data contains data for the previous day for these values
@@ -2647,7 +2647,7 @@ namespace CumulusMX.Stations
 								// we don't want to add rainfall from first record of the day to the current day, it has already been added to the previous day
 								if (notFirstRec)
 								{
-									var rain = ConvertRainClicksToUser(archiveData.Rainfall) + RainAccumulator.RainCounter;
+									var rain = ConvertRainClicksToUser(archiveData.Rainfall);
 									var rainrate = ConvertRainClicksToUser(archiveData.HiRainRate);
 
 									if (rainrate < 0)
@@ -2655,7 +2655,7 @@ namespace CumulusMX.Stations
 										rainrate = 0;
 									}
 
-									DoRain(rain, rainrate, timestamp);
+									DoRainIncrement(rain, rainrate, timestamp);
 								}
 
 								if (archiveData.Pressure > 0 && archiveData.Pressure < 40)

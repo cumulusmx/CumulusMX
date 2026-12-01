@@ -2238,14 +2238,12 @@ namespace CumulusMX.Stations
 									{
 										cumulus.LogDebugMessage($"WL.com historic: Adding rain {rain.ToString(cumulus.RainFormat)}");
 									}
-									rain += RainAccumulator.RainCounter;
-
 									if (rainrate < 0)
 									{
 										rainrate = 0;
 									}
 
-									DoRain(rain, rainrate, recordTs);
+									DoRainIncrement(rain, rainrate, recordTs);
 								}
 								else
 								{
