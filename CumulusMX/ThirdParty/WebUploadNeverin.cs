@@ -76,23 +76,16 @@ namespace CumulusMX.ThirdParty
 					{
 						try
 						{
-							var stored = false;
 							var resp = JsonSerializer.Deserialize<GoodResponse>(responseBodyAsText);
 
-							if (resp != null)
-							{
-								stored = resp.data.stored;
-							}
-
-
-							if (resp.data.stored)
+							if (resp?.data?.stored == true)
 							{
 								cumulus.LogDebugMessage("Neverin: Data stored OK");
-								cumulus.LogDataMessage("Neverin: Stored fields = " + string.Join(",", resp.data.fields) + " - Extra fields = " + string.Join(",", resp.data.extra));
+								cumulus.LogDataMessage("Neverin: Stored fields = " + string.Join(",", resp.data.fields ?? []) + " - Extra fields = " + string.Join(",", resp.data.extra ?? []));
 							}
 							else
 							{
-
+								cumulus.LogDebugMessage("Neverin: The data was not stored");
 							}
 						}
 						catch
@@ -162,7 +155,7 @@ namespace CumulusMX.ThirdParty
 						else
 						{
 							msg = "Neverin: " + ex.Message;
-							cumulus.LogExceptionMessage(ex, "Windy: Error");
+							cumulus.LogExceptionMessage(ex, "Neverin: Error");
 						}
 
 						cumulus.ThirdPartyAlarm.LastMessage = msg;
@@ -244,7 +237,7 @@ namespace CumulusMX.ThirdParty
 			{
 				body.Append($",\"lightning_count\":{station.LightningStrikesToday}");
 				if (station.LightningDistance >= 0)
-					body.Append($",\"lightning_dist\":{ConvertUnits.UserWindToKPH(station.LightningDistance)}");
+					body.Append($",\"lightning_dist\":{ConvertUnits.WindRunToKm(station.LightningDistance).ToString("F1", CultureInfo.InvariantCulture)}");
 			}
 
 			for (var i = 0; i < SendSoilTemp.Length; i++)
@@ -255,9 +248,9 @@ namespace CumulusMX.ThirdParty
 
 			for (var i = 0; i < SendSoilMoisture.Length; i++)
 			{
-				if (SendSoilMoisture[i] && station.SoilMoisture[i + 1].HasValue) 
+				if (SendSoilMoisture[i] && station.SoilMoisture[i + 1].HasValue)
 				{
-					if (cumulus.Units.SoilMoistureUnitText[i + 1] == "%")
+					if (cumulus.Units.SoilMoistureUnitText[i] == "%")
 					{
 						body.Append($",\"soil_vwc_{i + 1}\":{station.SoilMoisture[i + 1]}");
 					}
@@ -277,13 +270,13 @@ namespace CumulusMX.ThirdParty
 			for (var i = 0; i < SendExtraHum.Length; i++)
 			{
 				if (SendExtraHum[i] && station.ExtraHum[i + 1].HasValue)
-					body.Append($",\"rh_ch{i + 1}\":{station.ExtraHum[i + 1].Value}");
+					body.Append($",\"rh_ch{i + 1}\":{station.ExtraHum[i + 1].Value.ToString("F0", CultureInfo.InvariantCulture)}");
 			}
 
 			for (var i = 0; i < SendLeafWetness.Length; i++)
 			{
 				if (SendLeafWetness[i] && station.LeafWetness[i + 1].HasValue)
-					body.Append($",\"leaf_wet_{i + 1}\":{station.LeafWetness[i + 1]:cumulus.LeafWetFormat}");
+					body.Append($",\"leaf_wet_{i + 1}\":{station.LeafWetness[i + 1].Value.ToString(cumulus.LeafWetFormat, CultureInfo.InvariantCulture)}");
 			}
 
 			body.Append($",\"software\":\"CumulusMX+v{cumulus.Version}\"}}");

@@ -18,6 +18,7 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 - The web tags AllYearsXXXX logging an error in MXdiags if insufficient data is found to create a result
 - Fixed some DST transition issues when prepopulating data from the logs at start-up, and Davis VP2 catch-up over the transition off DST
 - PHP uploads of extra sensor graph data files (extra temp/hum/dew point, soil temp/moisture/EC, leaf wetness, user temp, CO₂, laser depth) failing with "No valid JSON data" errors when all the series for that graph are hidden on the web site. These files are now skipped instead of uploading empty data
+- Fixed in Neverin: the leaf wetness format, the soil moisture unit index, the lightning distance conversion, the extra humidity's culture
 
 ---
 
