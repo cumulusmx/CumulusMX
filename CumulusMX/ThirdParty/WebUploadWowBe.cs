@@ -155,7 +155,7 @@ namespace CumulusMX.ThirdParty
 			if (station.OutdoorHumidity >= 0)
 				bodyObj.Add("humidity", station.OutdoorHumidity);
 
-			if (SendSoilMoisture && station.SoilMoisture[SoilMoistureSensor].HasValue && cumulus.Units.SoilMoistureUnitText[SoilMoistureSensor] == "%")
+			if (SendSoilMoisture && station.SoilMoisture[SoilMoistureSensor].HasValue && cumulus.Units.SoilMoistureUnitText[SoilMoistureSensor - 1] == "%")
 				bodyObj.Add("soilmoisture", station.SoilMoisture[SoilMoistureSensor].Value);
 
 			if (SendSoilTemp && station.SoilTemp[SoilTempSensor].HasValue)
