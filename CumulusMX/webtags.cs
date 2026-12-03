@@ -553,6 +553,15 @@ namespace CumulusMX
 			return CheckRcDp(rec.Val, tagParams, decimals);
 		}
 
+		/// <summary>
+		/// A record's value, formatted, or the null value (nv, default "-") while the record is unset:
+		/// a high still at Cumulus.DefaultHiVal, a low still at Cumulus.DefaultLoVal.
+		/// </summary>
+		private static string RecordValue(AllTimeRec rec, Dictionary<string, string> tagParams, Func<double, string> format)
+		{
+			return rec.Val <= Cumulus.DefaultHiVal + 1 || rec.Val >= Cumulus.DefaultLoVal - 1 ? tagParams.Get("nv") ?? "-" : format(rec.Val);
+		}
+
 		private string Tagwlatest(Dictionary<string, string> tagParams)
 		{
 			return CheckRcDp(CheckWindUnit(station.WindLatest, tagParams), tagParams, cumulus.WindDPlaces);
@@ -2657,7 +2666,7 @@ namespace CumulusMX
 		// all time records
 		private string TagtempH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.HighTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.HighTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTtempH(Dictionary<string, string> tagParams)
@@ -2667,7 +2676,7 @@ namespace CumulusMX
 
 		private string TagtempL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.LowTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.LowTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTtempL(Dictionary<string, string> tagParams)
@@ -2677,7 +2686,7 @@ namespace CumulusMX
 
 		private string TagapptempH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.HighAppTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.HighAppTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTapptempH(Dictionary<string, string> tagParams)
@@ -2687,7 +2696,7 @@ namespace CumulusMX
 
 		private string TagapptempL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.LowAppTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.LowAppTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTapptempL(Dictionary<string, string> tagParams)
@@ -2697,7 +2706,7 @@ namespace CumulusMX
 
 		private string TagfeelslikeH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.HighFeelsLike.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.HighFeelsLike, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTfeelslikeH(Dictionary<string, string> tagParams)
@@ -2707,7 +2716,7 @@ namespace CumulusMX
 
 		private string TagfeelslikeL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.LowFeelsLike.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.LowFeelsLike, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTfeelslikeL(Dictionary<string, string> tagParams)
@@ -2717,7 +2726,7 @@ namespace CumulusMX
 
 		private string TaghumidexH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(station.AllTime.HighHumidex.Val, tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.HighHumidex, tagParams, v => CheckRcDp(v, tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagThumidexH(Dictionary<string, string> tagParams)
@@ -2727,7 +2736,7 @@ namespace CumulusMX
 
 		private string TagdewpointH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.HighDewPoint.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.HighDewPoint, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTdewpointH(Dictionary<string, string> tagParams)
@@ -2737,7 +2746,7 @@ namespace CumulusMX
 
 		private string TagdewpointL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.LowDewPoint.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.LowDewPoint, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTdewpointL(Dictionary<string, string> tagParams)
@@ -2747,7 +2756,7 @@ namespace CumulusMX
 
 		private string TagheatindexH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.HighHeatIndex.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.HighHeatIndex, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTheatindexH(Dictionary<string, string> tagParams)
@@ -2778,7 +2787,7 @@ namespace CumulusMX
 
 		private string TaggustM(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindUnit(station.AllTime.HighGust.Val, tagParams), tagParams, cumulus.WindDPlaces);
+			return RecordValue(station.AllTime.HighGust, tagParams, v => CheckRcDp(CheckWindUnit(v, tagParams), tagParams, cumulus.WindDPlaces));
 		}
 
 		private string TagTgustM(Dictionary<string, string> tagParams)
@@ -2788,7 +2797,7 @@ namespace CumulusMX
 
 		private string TagwspeedH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindUnit(station.AllTime.HighWind.Val, tagParams), tagParams, cumulus.WindAvgDPlaces);
+			return RecordValue(station.AllTime.HighWind, tagParams, v => CheckRcDp(CheckWindUnit(v, tagParams), tagParams, cumulus.WindAvgDPlaces));
 		}
 
 		private string TagTwspeedH(Dictionary<string, string> tagParams)
@@ -2798,7 +2807,7 @@ namespace CumulusMX
 
 		private string TagwchillL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.LowChill.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.LowChill, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTwchillL(Dictionary<string, string> tagParams)
@@ -2808,7 +2817,7 @@ namespace CumulusMX
 
 		private string TagrrateM(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.AllTime.HighRainRate.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.AllTime.HighRainRate, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagTrrateM(Dictionary<string, string> tagParams)
@@ -2818,7 +2827,7 @@ namespace CumulusMX
 
 		private string TagwindrunH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindRunUnit(station.AllTime.HighWindRun.Val, tagParams), tagParams, cumulus.WindRunDPlaces);
+			return RecordValue(station.AllTime.HighWindRun, tagParams, v => CheckRcDp(CheckWindRunUnit(v, tagParams), tagParams, cumulus.WindRunDPlaces));
 		}
 
 		private string TagTwindrunH(Dictionary<string, string> tagParams)
@@ -2828,7 +2837,7 @@ namespace CumulusMX
 
 		private string TagrfallH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.AllTime.DailyRain.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.AllTime.DailyRain, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagTrfallH(Dictionary<string, string> tagParams)
@@ -2838,7 +2847,7 @@ namespace CumulusMX
 
 		private string Tagr24hourH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.AllTime.HighRain24Hours.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.AllTime.HighRain24Hours, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagTr24hourH(Dictionary<string, string> tagParams)
@@ -2868,12 +2877,12 @@ namespace CumulusMX
 
 		private string TagLowDailyTempRange(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnitAbs(station.AllTime.LowDailyTempRange.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.LowDailyTempRange, tagParams, v => CheckRcDp(CheckTempUnitAbs(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagHighDailyTempRange(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnitAbs(station.AllTime.HighDailyTempRange.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.HighDailyTempRange, tagParams, v => CheckRcDp(CheckTempUnitAbs(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTLowDailyTempRange(Dictionary<string, string> tagParams)
@@ -2888,7 +2897,7 @@ namespace CumulusMX
 
 		private string TagrfallhH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.AllTime.HourlyRain.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.AllTime.HourlyRain, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagTrfallhH(Dictionary<string, string> tagParams)
@@ -2898,7 +2907,7 @@ namespace CumulusMX
 
 		private string TagrfallmH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.AllTime.MonthlyRain.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.AllTime.MonthlyRain, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagTrfallmH(Dictionary<string, string> tagParams)
@@ -2908,7 +2917,7 @@ namespace CumulusMX
 
 		private string TagpressH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckPressUnit(station.AllTime.HighPress.Val, tagParams), tagParams, cumulus.PressDPlaces);
+			return RecordValue(station.AllTime.HighPress, tagParams, v => CheckRcDp(CheckPressUnit(v, tagParams), tagParams, cumulus.PressDPlaces));
 		}
 
 		private string TagTpressH(Dictionary<string, string> tagParams)
@@ -2918,7 +2927,7 @@ namespace CumulusMX
 
 		private string TagpressL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckPressUnit(station.AllTime.LowPress.Val, tagParams), tagParams, cumulus.PressDPlaces);
+			return RecordValue(station.AllTime.LowPress, tagParams, v => CheckRcDp(CheckPressUnit(v, tagParams), tagParams, cumulus.PressDPlaces));
 		}
 
 		private string TagTpressL(Dictionary<string, string> tagParams)
@@ -2928,7 +2937,7 @@ namespace CumulusMX
 
 		private string TaghumH(Dictionary<string, string> tagParams)
 		{
-			return station.AllTime.HighHumidity.Val.ToString(cumulus.HumFormat);
+			return RecordValue(station.AllTime.HighHumidity, tagParams, v => v.ToString(cumulus.HumFormat));
 		}
 
 		private string TagThumH(Dictionary<string, string> tagParams)
@@ -2938,7 +2947,7 @@ namespace CumulusMX
 
 		private string TaghumL(Dictionary<string, string> tagParams)
 		{
-			return station.AllTime.LowHumidity.Val.ToString(cumulus.HumFormat);
+			return RecordValue(station.AllTime.LowHumidity, tagParams, v => v.ToString(cumulus.HumFormat));
 		}
 
 		private string TagThumL(Dictionary<string, string> tagParams)
@@ -2958,7 +2967,7 @@ namespace CumulusMX
 
 		private string TagmintempH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.HighMinTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.HighMinTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTmintempH(Dictionary<string, string> tagParams)
@@ -2968,7 +2977,7 @@ namespace CumulusMX
 
 		private string TagmaxtempL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.AllTime.LowMaxTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.AllTime.LowMaxTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagTmaxtempL(Dictionary<string, string> tagParams)
@@ -6323,17 +6332,17 @@ namespace CumulusMX
 		// Monthly highs and lows - values
 		private string TagMonthTempH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.HighTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.HighTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthTempL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.LowTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.LowTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthHeatIndexH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.HighHeatIndex.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.HighHeatIndex, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthBgtH(Dictionary<string, string> tagParams)
@@ -6348,42 +6357,42 @@ namespace CumulusMX
 
 		private string TagMonthWChillL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.LowChill.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.LowChill, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthAppTempH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.HighAppTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.HighAppTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthAppTempL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.LowAppTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.LowAppTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthFeelsLikeH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.HighFeelsLike.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.HighFeelsLike, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthFeelsLikeL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.LowFeelsLike.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.LowFeelsLike, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthHumidexH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(station.ThisMonth.HighHumidex.Val, tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.HighHumidex, tagParams, v => CheckRcDp(v, tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthDewPointH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.HighDewPoint.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.HighDewPoint, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthDewPointL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisMonth.LowDewPoint.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisMonth.LowDewPoint, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagMonthMinTempH(Dictionary<string, string> tagParams)
@@ -6398,57 +6407,57 @@ namespace CumulusMX
 
 		private string TagMonthPressH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckPressUnit(station.ThisMonth.HighPress.Val, tagParams), tagParams, cumulus.PressDPlaces);
+			return RecordValue(station.ThisMonth.HighPress, tagParams, v => CheckRcDp(CheckPressUnit(v, tagParams), tagParams, cumulus.PressDPlaces));
 		}
 
 		private string TagMonthPressL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckPressUnit(station.ThisMonth.LowPress.Val, tagParams), tagParams, cumulus.PressDPlaces);
+			return RecordValue(station.ThisMonth.LowPress, tagParams, v => CheckRcDp(CheckPressUnit(v, tagParams), tagParams, cumulus.PressDPlaces));
 		}
 
 		private string TagMonthHumH(Dictionary<string, string> tagParams)
 		{
-			return station.ThisMonth.HighHumidity.Val.ToString(cumulus.HumFormat);
+			return RecordValue(station.ThisMonth.HighHumidity, tagParams, v => v.ToString(cumulus.HumFormat));
 		}
 
 		private string TagMonthHumL(Dictionary<string, string> tagParams)
 		{
-			return station.ThisMonth.LowHumidity.Val.ToString(cumulus.HumFormat);
+			return RecordValue(station.ThisMonth.LowHumidity, tagParams, v => v.ToString(cumulus.HumFormat));
 		}
 
 		private string TagMonthGustH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindUnit(station.ThisMonth.HighGust.Val, tagParams), tagParams, cumulus.WindDPlaces);
+			return RecordValue(station.ThisMonth.HighGust, tagParams, v => CheckRcDp(CheckWindUnit(v, tagParams), tagParams, cumulus.WindDPlaces));
 		}
 
 		private string TagMonthWindH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindUnit(station.ThisMonth.HighWind.Val, tagParams), tagParams, cumulus.WindAvgDPlaces);
+			return RecordValue(station.ThisMonth.HighWind, tagParams, v => CheckRcDp(CheckWindUnit(v, tagParams), tagParams, cumulus.WindAvgDPlaces));
 		}
 
 		private string TagMonthWindRunH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindRunUnit(station.ThisMonth.HighWindRun.Val, tagParams), tagParams, cumulus.WindRunDPlaces);
+			return RecordValue(station.ThisMonth.HighWindRun, tagParams, v => CheckRcDp(CheckWindRunUnit(v, tagParams), tagParams, cumulus.WindRunDPlaces));
 		}
 
 		private string TagMonthRainRateH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisMonth.HighRainRate.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisMonth.HighRainRate, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagMonthHourlyRainH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisMonth.HourlyRain.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisMonth.HourlyRain, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagMonthDailyRainH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisMonth.DailyRain.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisMonth.DailyRain, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagMonthRain24HourH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisMonth.HighRain24Hours.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisMonth.HighRain24Hours, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagMonthLongestDryPeriod(Dictionary<string, string> tagParams)
@@ -6736,17 +6745,17 @@ namespace CumulusMX
 		// Yearly highs and lows - values
 		private string TagYearTempH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.HighTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.HighTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearTempL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.LowTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.LowTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearHeatIndexH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.HighHeatIndex.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.HighHeatIndex, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearBgtH(Dictionary<string, string> tagParams)
@@ -6761,42 +6770,42 @@ namespace CumulusMX
 
 		private string TagYearWChillL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.LowChill.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.LowChill, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearAppTempH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.HighAppTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.HighAppTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearAppTempL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.LowAppTemp.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.LowAppTemp, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearFeelsLikeH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.HighFeelsLike.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.HighFeelsLike, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearFeelsLikeL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.LowFeelsLike.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.LowFeelsLike, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearHumidexH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(station.ThisYear.HighHumidex.Val, tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.HighHumidex, tagParams, v => CheckRcDp(v, tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearDewPointH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.HighDewPoint.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.HighDewPoint, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearDewPointL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckTempUnit(station.ThisYear.LowDewPoint.Val, tagParams), tagParams, cumulus.TempDPlaces);
+			return RecordValue(station.ThisYear.LowDewPoint, tagParams, v => CheckRcDp(CheckTempUnit(v, tagParams), tagParams, cumulus.TempDPlaces));
 		}
 
 		private string TagYearMinTempH(Dictionary<string, string> tagParams)
@@ -6811,57 +6820,57 @@ namespace CumulusMX
 
 		private string TagYearPressH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckPressUnit(station.ThisYear.HighPress.Val, tagParams), tagParams, cumulus.PressDPlaces);
+			return RecordValue(station.ThisYear.HighPress, tagParams, v => CheckRcDp(CheckPressUnit(v, tagParams), tagParams, cumulus.PressDPlaces));
 		}
 
 		private string TagYearPressL(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckPressUnit(station.ThisYear.LowPress.Val, tagParams), tagParams, cumulus.PressDPlaces);
+			return RecordValue(station.ThisYear.LowPress, tagParams, v => CheckRcDp(CheckPressUnit(v, tagParams), tagParams, cumulus.PressDPlaces));
 		}
 
 		private string TagYearHumH(Dictionary<string, string> tagParams)
 		{
-			return station.ThisYear.HighHumidity.Val.ToString(cumulus.HumFormat);
+			return RecordValue(station.ThisYear.HighHumidity, tagParams, v => v.ToString(cumulus.HumFormat));
 		}
 
 		private string TagYearHumL(Dictionary<string, string> tagParams)
 		{
-			return station.ThisYear.LowHumidity.Val.ToString(cumulus.HumFormat);
+			return RecordValue(station.ThisYear.LowHumidity, tagParams, v => v.ToString(cumulus.HumFormat));
 		}
 
 		private string TagYearGustH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindUnit(station.ThisYear.HighGust.Val, tagParams), tagParams, cumulus.WindDPlaces);
+			return RecordValue(station.ThisYear.HighGust, tagParams, v => CheckRcDp(CheckWindUnit(v, tagParams), tagParams, cumulus.WindDPlaces));
 		}
 
 		private string TagYearWindH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindUnit(station.ThisYear.HighWind.Val, tagParams), tagParams, cumulus.WindAvgDPlaces);
+			return RecordValue(station.ThisYear.HighWind, tagParams, v => CheckRcDp(CheckWindUnit(v, tagParams), tagParams, cumulus.WindAvgDPlaces));
 		}
 
 		private string TagYearWindRunH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckWindRunUnit(station.ThisYear.HighWindRun.Val, tagParams), tagParams, cumulus.WindRunDPlaces);
+			return RecordValue(station.ThisYear.HighWindRun, tagParams, v => CheckRcDp(CheckWindRunUnit(v, tagParams), tagParams, cumulus.WindRunDPlaces));
 		}
 
 		private string TagYearRainRateH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisYear.HighRainRate.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisYear.HighRainRate, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagYearHourlyRainH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisYear.HourlyRain.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisYear.HourlyRain, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagYearDailyRainH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisYear.DailyRain.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisYear.DailyRain, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagYearRain24HourH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisYear.HighRain24Hours.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisYear.HighRain24Hours, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		private string TagYearLongestDryPeriod(Dictionary<string, string> tagParams)
@@ -6886,7 +6895,7 @@ namespace CumulusMX
 
 		private string TagYearMonthlyRainH(Dictionary<string, string> tagParams)
 		{
-			return CheckRcDp(CheckRainUnit(station.ThisYear.MonthlyRain.Val, tagParams), tagParams, cumulus.RainDPlaces);
+			return RecordValue(station.ThisYear.MonthlyRain, tagParams, v => CheckRcDp(CheckRainUnit(v, tagParams), tagParams, cumulus.RainDPlaces));
 		}
 
 		// Yearly highs and lows - times

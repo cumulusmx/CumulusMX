@@ -10,6 +10,14 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 ---
 ---
 
+## [5.3.2 \[b5033\] - 2026-12-??][42]
+
+### Fixed
+
+- Numerous record type web tags than could return values like 9999 or -9999, now return the null value "-"
+
+---
+
 ## [5.3.1 \[b5032\] - 2026-12-05][41]
 
 ### Fixed
@@ -1779,3 +1787,4 @@ Initial release of Cumulus MX which now runs under Microsoft .NET 8.0 and remove
 [39]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5029
 [40]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5031
 [41]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5032
+[42]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5033
