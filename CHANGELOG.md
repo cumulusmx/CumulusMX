@@ -14,7 +14,7 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 
 ### Fixed
 
-- Numerous record type web tags than could return values like 9999 or -9999, now return the null value "-"
+- Numerous record type web tags that could return values like 9999 or -9999, now return the null value "-"
 
 ---
 
