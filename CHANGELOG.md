@@ -17,6 +17,7 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 - Fix for multiple Davis WLL devices on the same network as CumulusMX
 - Fix for multiple ISS suites connected to a single Davis WLL
 - Numerous record type web tags that could return values like 9999 or -9999, now return the null value "-"
+- Fix reading the Station Pressure offset from Cumulus.ini
 
 ---
 

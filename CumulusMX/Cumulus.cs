@@ -5697,7 +5697,7 @@ namespace CumulusMX
 			}
 
 			Calib.Press.Offset = ini.GetValue("Offsets", "PressOffset", 0.0);
-			Calib.PressStn.Offset = ini.GetValue("Offsets", "PressStnOffset", 0);
+			Calib.PressStn.Offset = ini.GetValue("Offsets", "PressStnOffset", 0.0);
 			Calib.Temp.Offset = ini.GetValue("Offsets", "TempOffset", 0.0);
 			Calib.Hum.Offset = ini.GetValue("Offsets", "HumOffset", 0);
 			Calib.WindDir.Offset = ini.GetValue("Offsets", "WindDirOffset", 0);
