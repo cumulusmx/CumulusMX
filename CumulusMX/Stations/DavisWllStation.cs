@@ -35,6 +35,8 @@ namespace CumulusMX.Stations
 		private int maxArchiveRuns = 1;
 		private bool broadcastReceived;
 		private bool broadcastStopped = true;
+		private string wllDeviceId;     // the 'did' of our WLL, learnt from the current conditions response
+		private readonly HashSet<string> ignoredDeviceIds = [];
 		private int weatherLinkArchiveInterval = 16 * 60; // Used to get historic Health, 16 minutes in seconds only for initial fetch after load
 		private bool wllVoltageLow;
 		private Task broadcastTask;
@@ -541,6 +543,41 @@ namespace CumulusMX.Stations
 			}
 		}
 
+		private void SetWllDeviceId(string did, string source)
+		{
+			if (!string.IsNullOrEmpty(did) && !string.Equals(did, wllDeviceId, StringComparison.OrdinalIgnoreCase))
+			{
+				cumulus.LogMessage($"WLL device id = {did} (from {source})");
+				wllDeviceId = did;
+			}
+		}
+
+		private bool IsOurWllBroadcast(string did, IPEndPoint from)
+		{
+			bool ours;
+
+			if (!string.IsNullOrEmpty(wllDeviceId))
+			{
+				ours = string.Equals(did, wllDeviceId, StringComparison.OrdinalIgnoreCase);
+			}
+			else
+			{
+				// We do not know our WLL device id yet, fall back to checking the sender IPv4 address
+				// We cannot check IPv6 senders, so accept those
+				var sender = from.Address.IsIPv4MappedToIPv6 ? from.Address.MapToIPv4() : from.Address;
+				ours = sender.AddressFamily != AddressFamily.InterNetwork
+					|| !IPAddress.TryParse(cumulus.DavisOptions.IPAddr, out var wllAddr)
+					|| sender.Equals(wllAddr);
+			}
+
+			if (!ours && did != null && ignoredDeviceIds.Add(did))
+			{
+				cumulus.LogWarningMessage($"Broadcast: Ignoring broadcasts from another WLL device on the network - id={did}, IP={from.Address}. Our WLL id={wllDeviceId ?? "not yet known"}, IP={cumulus.DavisOptions.IPAddr}");
+			}
+
+			return ours;
+		}
+
 		private void DecodeBroadcast(string broadcastJson, IPEndPoint from)
 		{
 			try
@@ -551,6 +588,15 @@ namespace CumulusMX.Stations
 				{
 					cumulus.LogDataMessage("Broadcast: " + broadcastJson);
 					var json = JsonSerializer.Deserialize<WllBroadcast>(broadcastJson);
+
+					// There may be more than one WLL on the network broadcasting to the same port
+					// Only process broadcasts from our WLL, otherwise we get data from both - which
+					// is particularly bad for the rain counter as the two annual totals may differ
+					if (!IsOurWllBroadcast(json.did, from))
+					{
+						return;
+					}
+
 					// The WLL sends the timestamp in Unix ticks, and in UTC
 					// rather than rely on the WLL clock being correct, we will use our local time
 					var dateTime = DateTime.Now;
@@ -680,6 +726,9 @@ namespace CumulusMX.Stations
 			{
 				// Convert JSON string to an object
 				WllCurrent json = JsonSerializer.Deserialize<WllCurrent>(currentJson);
+
+				// Remember our WLL device id, so we can ignore broadcasts from any other WLLs on the network
+				SetWllDeviceId(json.data?.did, "current conditions");
 
 				// The WLL sends the timestamp in Unix ticks, and in UTC
 				// rather than rely on the WLL clock being correct, we will use our local time
@@ -2874,7 +2923,9 @@ namespace CumulusMX.Stations
 					cumulus.LogDebugMessage(logMsg);
 
 					// Is there any ET in this record?
-					if (sensor.data_structure_type == 11 && data.et != null)
+					// Only use the ET from the primary solar transmitter (as the historic data does), otherwise
+					// stations with more than one ISS add each hour's ET multiple times
+					if (sensor.data_structure_type == 11 && data.et != null && data.tx_id == cumulus.WllPrimarySolar && !cumulus.StationOptions.CalculatedET)
 					{
 						// wl.com ET is only available in record the start of each hour.
 						// The number is the total for the one hour period.
@@ -3166,6 +3217,7 @@ namespace CumulusMX.Stations
 					{
 						cumulus.LogDebugMessage($"WLLStations: Setting WLL parent ID = {station.gateway_id}");
 						cumulus.WllParentId = station.gateway_id;
+						SetWllDeviceId(station.gateway_id_hex, "WeatherLink.com");
 
 						if (station.recording_interval != Cumulus.logints[cumulus.DataLogInterval])
 						{
@@ -3205,6 +3257,7 @@ namespace CumulusMX.Stations
 
 					cumulus.LogDebugMessage($"WLLStations: Setting WLL parent ID = {stationsObj.stations[0].gateway_id}");
 					cumulus.WllParentId = stationsObj.stations[0].gateway_id;
+					SetWllDeviceId(stationsObj.stations[0].gateway_id_hex, "WeatherLink.com");
 					return;
 				}
 			}
