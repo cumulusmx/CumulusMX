@@ -564,19 +564,14 @@ namespace CumulusMX.Stations
 				{
 					for (var j = baseFiles.Count - 1; j > i; j--)
 					{
-						var extraFilename = $"{baseFiles[j][0..6]}Allsensors_{baseFiles[j][6]}.csv";
-						cumulus.LogDebugMessage($"GetHistoricDataSdCard: Removing unneeded files from the processing list - {baseFiles[j]} & {extraFilename}");
+						cumulus.LogDebugMessage($"GetHistoricDataSdCard: Removing unneeded file from the processing list - {baseFiles[j]}");
 						baseFiles.RemoveAt(j);
-						extraFiles.Remove(extraFilename);
 					}
 				}
 
 				if (lines == null || lines.Count == 1)
 				{
-					// remove the corresponding file from extraFiles
-					var extraFilename = $"{file[0..6]}Allsensors_{file[6]}.csv";
-					extraFiles.Remove(extraFilename);
-					cumulus.LogMessage("GetHistoricDataSdCard: No data to process in this file, skipping it and " + extraFilename);
+					cumulus.LogMessage("GetHistoricDataSdCard: No data to process in this file, skipping it");
 					continue;
 				}
 
@@ -584,10 +579,7 @@ namespace CumulusMX.Stations
 
 				if (!logfile.HeaderValid)
 				{
-					// remove the corresponding file from extraFiles
-					var extraFilename = $"{file[0..6]}Allsensors_{file[6]}.csv";
-					extraFiles.Remove(extraFilename);
-					cumulus.LogMessage("GetHistoricDataSdCard: Invalid header in this file, skipping it and " + extraFilename);
+					cumulus.LogMessage("GetHistoricDataSdCard: Invalid header in this file, skipping it");
 					continue;
 				}
 
@@ -599,10 +591,7 @@ namespace CumulusMX.Stations
 
 				if (data.Count == 0)
 				{
-					// remove the corresponding file from extraFiles
-					var extraFilename = $"{file[0..6]}Allsensors_{file[6]}.csv";
-					extraFiles.Remove(extraFilename);
-					cumulus.LogMessage("GetHistoricDataSdCard: No data parsed from this file and " + extraFilename);
+					cumulus.LogMessage("GetHistoricDataSdCard: No data parsed from this file");
 					continue;
 				}
 
@@ -624,16 +613,36 @@ namespace CumulusMX.Stations
 			Cumulus.LogConsoleMessage("Preprocessing the extra sensor file(s)...");
 
 
-			foreach (var file in extraFiles)
+			// The extra files are processed newest first, their suffixes are independent of the base files,
+			// so we stop once a file reaches back before the start time
+			for (var i = 0; i < extraFiles.Count; i++)
 			{
+				if (Program.ExitSystemToken.IsCancellationRequested)
+				{
+					cumulus.LogMessage("GetHistoricDataSdCard: Cancellation requested");
+					return false;
+				}
+
 				// add a short delay for the station to sort itself out before we request the next file
-				Thread.Sleep(250);
+				Utils.WaitWithCancellation(TimeSpan.FromMilliseconds(250), Program.ExitSystemToken);
+
+				var file = extraFiles[i];
 
 				cumulus.LogMessage($"GetHistoricDataSdCard: Processing file {file}");
 				Cumulus.LogConsoleMessage($"  Processing file {file}");
 
-				//var lines = localApi.GetSdFileContents(file, startTime, Program.ExitSystemToken).Result;
-				var lines = localApi.GetSdFileContents(file, startTime, Program.ExitSystemToken).Result.Item2;
+				var result = localApi.GetSdFileContents(file, startTime, Program.ExitSystemToken).Result;
+				var lines = result.Item2;
+
+				// do we need to process the rest of the files (if any)?
+				if (i < extraFiles.Count - 1 && !result.Item1)
+				{
+					for (var j = extraFiles.Count - 1; j > i; j--)
+					{
+						cumulus.LogDebugMessage($"GetHistoricDataSdCard: Removing unneeded extra file from the processing list - {extraFiles[j]}");
+						extraFiles.RemoveAt(j);
+					}
+				}
 
 				if (lines == null || lines.Count == 1)
 				{
