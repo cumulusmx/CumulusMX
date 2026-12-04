@@ -664,20 +664,19 @@ namespace CumulusMX.Settings
 				// Forecast
 				try
 				{
-					if (cumulus.ForecastSource != settings.Forecast.usecumulusforecast)
-					{
-						station.FirstForecastDone = false;
-						station.DoForecast(string.Empty, true);
-
-						cumulus.ForecastSource = settings.Forecast.usecumulusforecast;
-					}
-
-					if (cumulus.ForecastSource == 1)
+					if (settings.Forecast.usecumulusforecast == 1)
 					{
 						cumulus.FChighpress = settings.Forecast.highpressureextreme;
 						cumulus.FClowpress = settings.Forecast.lowpressureextreme;
 						cumulus.HourlyForecast = settings.Forecast.updatehourly;
 						cumulus.FCpressinMB = settings.Forecast.pressureunit == "mb/hPa";
+					}
+
+					if (cumulus.ForecastSource != settings.Forecast.usecumulusforecast)
+					{
+						station.FirstForecastDone = false;
+						cumulus.ForecastSource = settings.Forecast.usecumulusforecast;
+						station.DoForecast(string.Empty, true);
 					}
 				}
 				catch (Exception ex)
