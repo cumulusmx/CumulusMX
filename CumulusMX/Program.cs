@@ -646,7 +646,8 @@ namespace CumulusMX
 					{
 						PhpMaxConnections = 3,
 						RealtimeFtpWatchDogInterval = 300,
-						LogFileSize = 2096970
+						LogFileSize = 12582712,
+						LogFileCount = 20
 					}
 				}
 			};
@@ -670,7 +671,7 @@ namespace CumulusMX
 			public int RealtimeFtpWatchDogInterval { get; set; }
 
 			[JsonPropertyName("User.LogFileSize")]
-			public int LogFileSize { get; set; }
+			public long LogFileSize { get; set; }
 
 			[JsonPropertyName("User.LogFileCount")]
 			public int LogFileCount { get; set; }

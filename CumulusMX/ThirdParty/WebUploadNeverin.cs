@@ -276,7 +276,16 @@ namespace CumulusMX.ThirdParty
 			for (var i = 0; i < SendLeafWetness.Length; i++)
 			{
 				if (SendLeafWetness[i] && station.LeafWetness[i + 1].HasValue)
-					body.Append($",\"leaf_wet_{i + 1}\":{station.LeafWetness[i + 1].Value.ToString(cumulus.LeafWetFormat, CultureInfo.InvariantCulture)}");
+				{
+					if (cumulus.Units.LeafWetnessUnitText == "%")
+					{
+						body.Append($",\"leaf_wet_pct_{i + 1}\":{station.LeafWetness[i + 1].Value.ToString(cumulus.LeafWetFormat, CultureInfo.InvariantCulture)}");
+					}
+					else
+					{
+						body.Append($",\"leaf_wet_{i + 1}\":{station.LeafWetness[i + 1].Value.ToString(cumulus.LeafWetFormat, CultureInfo.InvariantCulture)}");
+					}
+				}
 			}
 
 			body.Append($",\"software\":\"CumulusMX+v{cumulus.Version}\"}}");

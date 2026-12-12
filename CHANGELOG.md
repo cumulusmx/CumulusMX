@@ -10,7 +10,16 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 ---
 ---
 
-## [5.3.2 \[b5033\] - 2026-12-??][42]
+## [5.3.3 \[b5034\] - 2026-12-??][43]
+
+### Chnaged
+
+- The Neverin upload protocol has been updated to differentiate between sensors that provide a percentage value (Ecowitt), and an index 0-15 (Davis)
+- Fix MX log file size and defaults from CumulusMX.runtimeconfig.json
+
+---
+
+## [5.3.2 \[b5033\] - 2026-12-08][42]
 
 ### Fixed
 
@@ -1791,3 +1800,4 @@ Initial release of Cumulus MX which now runs under Microsoft .NET 8.0 and remove
 [40]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5031
 [41]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5032
 [42]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5033
+[43]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5034
