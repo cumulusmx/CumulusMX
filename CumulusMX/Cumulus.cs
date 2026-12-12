@@ -13111,7 +13111,12 @@ namespace CumulusMX
 
 					CheckPhpMaxUploads(response.Headers);
 
-					if (response.StatusCode == HttpStatusCode.OK)
+					// upload.php always reports "Write complete" when it has successfully written the file.
+					// A 200 response without it means something went wrong - eg PHP output a warning before the
+					// script ran (post_max_size exceeded with display_errors on) so the error status code could not be set
+					var writeConfirmed = responseBodyAsText.Contains("Write complete", StringComparison.Ordinal);
+
+					if (response.StatusCode == HttpStatusCode.OK && writeConfirmed)
 					{
 						LogDebugMessage($"{prefix}: Upload to {remotefile}: Response code = {(int) response.StatusCode}: {response.StatusCode}");
 						LogDataMessage($"{prefix}: Upload to {remotefile}: Response text follows:\n{responseBodyAsText}");
@@ -13133,7 +13138,14 @@ namespace CumulusMX
 
 						if (retry == 2)
 						{
-							LogWarningMessage($"{prefix}: HTTP Error uploading to {remotefile}: Response code = {(int) response.StatusCode}: {response.StatusCode}");
+							if (response.StatusCode == HttpStatusCode.OK)
+							{
+								LogWarningMessage($"{prefix}: Error uploading to {remotefile}: Response code = {(int) response.StatusCode}: {response.StatusCode}, but the upload script did not confirm the file was written");
+							}
+							else
+							{
+								LogWarningMessage($"{prefix}: HTTP Error uploading to {remotefile}: Response code = {(int) response.StatusCode}: {response.StatusCode}");
+							}
 						}
 						else
 						{
