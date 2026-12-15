@@ -10,7 +10,7 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 ---
 ---
 
-## [5.3.3 \[b5034\] - 2026-12-??][43]
+## [5.3.3 \[b5034\] - 2026-12-15][43]
 
 ### Security
 
@@ -20,7 +20,7 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 	- Fixed ways of escaping the script folder using `..` paths, absolute paths, and folders with a similar name to the script folder
 	- Signatures are now compared in constant time
 	- Uploaded data is limited to 10 MB, both as received and after decompression
-	- Server-side script and config files (.php, .phtml, .phar, .htaccess, .user.ini etc) can no longer be uploaded. If you upload your own PHP files via Extra Files, set `$blockScripts = false` in upload.php
+	- Server-side script and config files (.php, .phtml, .phar, .htaccess, .user.ini etc) can no longer be uploaded. If you upload your own PHP files via Extra Files, set `$blockScripts = false` in upload.php - at your own risk
 	- Debug output is only shown for authenticated requests, responses are sent as plain text, and new folders are created with 0755 permissions
 
 ### Changed
