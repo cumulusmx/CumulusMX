@@ -1294,16 +1294,19 @@ namespace CumulusMX.Stations
 					var passCount = 1;
 					const int maxPasses = 4;
 
-					// Clear the input buffer
-					serialPort.DiscardInBuffer();
 					// Clear the output buffer
 					serialPort.DiscardOutBuffer();
+
+					var reader = CreateLoopReader(serialPort, "SendLoopCommand");
 
 					// Try the command until we get a clean ACKnowledge from the VP.  We count the number of passes since
 					// a timeout will never occur reading from the sockets buffer.  If we try a few times (maxPasses) and
 					// we get nothing back, we assume that the connection is broken
 					while (!foundAck && passCount < maxPasses && !stop)
 					{
+						// A late LOOP packet may still be arriving, it would be mistaken for the response to our command
+						DiscardLateData(reader);
+
 						// send the LOOP n command
 						cumulus.LogDebugMessage("SendLoopCommand: Sending command " + commandString + ",  attempt " + passCount);
 						serialPort.WriteLine(commandString);
@@ -1367,16 +1370,16 @@ namespace CumulusMX.Stations
 
 				Thread.Sleep(cumulus.DavisOptions.IPResponseTime);
 
-				while (stream.DataAvailable)
-				{
-					stream.ReadByte();
-				}
+				var reader = CreateLoopReader(tcpPort, "SendLoopCommand");
 
 				// Try the command until we get a clean ACKnowledge from the VP.  We count the number of passes since
 				// a timeout will never occur reading from the sockets buffer.  If we try a few times (maxPasses) and
 				// we get nothing back, we assume that the connection is broken
 				while (!foundAck && passCount < maxPasses && !stop)
 				{
+					// A late LOOP packet may still be arriving, it would be mistaken for the response to our command
+					DiscardLateData(reader);
+
 					// send the LOOP n command
 					cumulus.LogDebugMessage("SendLoopCommand: Sending command - " + commandString.Replace("\n", "") + ", attempt " + passCount);
 					stream.Write(Encoding.ASCII.GetBytes(commandString), 0, commandString.Length);
@@ -1410,18 +1413,51 @@ namespace CumulusMX.Stations
 			return false;
 		}
 
+		private DavisLoopReader CreateLoopReader(SerialPort serialPort, string logPrefix)
+		{
+			return CreateLoopReader(() => serialPort.BytesToRead, serialPort.Read, logPrefix);
+		}
+
+		private DavisLoopReader CreateLoopReader(TcpClient tcpPort, string logPrefix)
+		{
+			return CreateLoopReader(
+				() =>
+				{
+					// Readable with nothing available means the logger has closed the connection
+					if (tcpPort.Client.Poll(0, SelectMode.SelectRead) && tcpPort.Available == 0)
+					{
+						throw new System.IO.IOException("The connection was closed by the logger");
+					}
+					return tcpPort.Available;
+				},
+				(buffer, offset, count) => tcpPort.GetStream().Read(buffer, offset, count),
+				logPrefix);
+		}
+
+		private DavisLoopReader CreateLoopReader(Func<int> available, Func<byte[], int, int, int> read, string logPrefix)
+		{
+			return new DavisLoopReader(available, read, CrcOk, () => stop,
+				msg => cumulus.LogWarningMessage($"{logPrefix} - {msg}"),
+				data => cumulus.LogDataMessage($"{logPrefix} - Data: {BitConverter.ToString(data)}"));
+		}
+
+		private void DiscardLateData(DavisLoopReader reader)
+		{
+			var discarded = reader.DiscardUntilQuiet();
+			if (discarded > 0)
+			{
+				cumulus.LogDebugMessage($"SendLoopCommand: Discarded {discarded} bytes before sending the command");
+			}
+		}
+
 		private void GetAndProcessLoopData(int number)
 		{
-			const int loopDataLength = 99;
-
-			var tmrComm = new CommTimer();
-
 			for (var i = 0; i < number; i++)
 			{
 				if (stop) return;
 
-				// Allocate a byte array to hold the loop data
-				var loopString = new byte[loopDataLength];
+				byte[] loopString;
+				DavisLoopReader.Result result;
 
 				var min = DateTime.Now.Minute;
 
@@ -1448,26 +1484,7 @@ namespace CumulusMX.Stations
 							return;
 						}
 
-						// wait for the buffer to fill
-						tmrComm.Start(3000);
-						while (comport.BytesToRead < loopDataLength && !tmrComm.timedout)
-						{
-							Thread.Sleep(10);
-						}
-						tmrComm.Stop();
-
-						if (comport.BytesToRead < loopDataLength)
-						{
-							cumulus.LogWarningMessage($"LOOP: {i + 1} - Expected data not available, expected 99 bytes, available = {comport.BytesToRead}");
-						}
-
-						int dataRead;
-						dataRead = comport.Read(loopString, 0, loopDataLength);
-						if (dataRead != loopDataLength)
-						{
-							cumulus.LogWarningMessage($"LOOP: {i + 1} - Expected data not read, expected 99 bytes, read = {dataRead}");
-							continue;
-						}
+						result = CreateLoopReader(comport, $"LOOP: {i + 1}").ReadPacket(0, out loopString);
 					}
 					catch (TimeoutException)
 					{
@@ -1521,27 +1538,7 @@ namespace CumulusMX.Stations
 
 					try
 					{
-						// wait for the buffer to fill
-						tmrComm.Start(3000);
-						while (socket.Available < loopDataLength && !tmrComm.timedout)
-						{
-							Thread.Sleep(10);
-						}
-						tmrComm.Stop();
-
-						if (socket.Available < loopDataLength)
-						{
-							cumulus.LogWarningMessage($"LOOP: {i + 1} - Expected data not available, expected 99 bytes, available = {socket.Available}");
-						}
-
-
-						// Read the first 99 bytes of the buffer into the array
-						var read = socket.GetStream().Read(loopString, 0, loopDataLength);
-
-						if (read < loopDataLength)
-						{
-							cumulus.LogWarningMessage($"LOOP: {i + 1} - Expected data not read, expected {loopDataLength} bytes, read = {read}");
-						}
+						result = CreateLoopReader(socket, $"LOOP: {i + 1}").ReadPacket(0, out loopString);
 					}
 					catch (System.IO.IOException ex)
 					{
@@ -1568,10 +1565,13 @@ namespace CumulusMX.Stations
 					}
 				}
 
-				cumulus.LogDataMessage($"LOOP: Data - {i + 1}: {BitConverter.ToString(loopString)}");
+				if (result == DavisLoopReader.Result.Cancelled || result == DavisLoopReader.Result.TimedOut)
+				{
+					// if we timed out, go back and restart the LOOP packets
+					return;
+				}
 
-				// Check it is a LOOP packet, starts with "LOO" and 5th byte == 0: LOOP1
-				if (!(loopString[0] == 'L' && loopString[1] == 'O' && loopString[2] == 'O' && Convert.ToByte(loopString[4]) == 0))
+				if (result == DavisLoopReader.Result.Invalid)
 				{
 					cumulus.LogDebugMessage($"LOOP: {i + 1} - Invalid packet format");
 					// Stop the sending of LOOP packets so we can resynch
@@ -1619,7 +1619,7 @@ namespace CumulusMX.Stations
 					return;
 				}
 
-				if (!CrcOk(loopString))
+				if (result == DavisLoopReader.Result.CrcError)
 				{
 					cumulus.LogErrorMessage($"LOOP: {i + 1} - Packet CRC invalid");
 					continue;
@@ -1848,43 +1848,19 @@ namespace CumulusMX.Stations
 
 		private void GetAndProcessLoop2Data(int number)
 		{
-			var tmrComm = new CommTimer();
-			const int loopDataLength = 99;
-
 			cumulus.LogDebugMessage("LOOP2: Waiting for LOOP2 data");
 
 			for (var i = 0; i < number; i++)
 			{
-				// Allocate a byte array to hold the loop data
-				var loopString = new byte[loopDataLength];
+				byte[] loopString;
+				DavisLoopReader.Result result;
 
 				if (isSerial)
 				{
 
 					try
 					{
-						// wait for the buffer to fill
-						tmrComm.Start(3000);
-						while (comport.BytesToRead < loopDataLength && !tmrComm.timedout)
-						{
-							Thread.Sleep(10);
-						}
-						tmrComm.Stop();
-
-						if (comport.BytesToRead < loopDataLength)
-						{
-							cumulus.LogWarningMessage($"LOOP2: Expected data not received, expected 99 bytes, got {comport.BytesToRead}");
-						}
-
-						int dataRead;
-						// Read the data from the buffer into the array
-						dataRead = comport.Read(loopString, 0, loopDataLength);
-						if (dataRead != loopDataLength)
-						{
-							// did not get the 99 bytes requested
-							cumulus.LogWarningMessage($"LOOP2: Expected data not read, expected 99 bytes read = {dataRead}");
-							continue;
-						}
+						result = CreateLoopReader(comport, "LOOP2").ReadPacket(1, out loopString);
 					}
 					catch (TimeoutException)
 					{
@@ -1897,34 +1873,14 @@ namespace CumulusMX.Stations
 						cumulus.LogDebugMessage("LOOP2: Attempting to reconnect to logger");
 						InitSerial();
 						cumulus.LogDebugMessage("LOOP2: Reconnected to logger");
+						return;
 					}
 				}
 				else
 				{
 					try
 					{
-						// wait for the buffer to fill
-						tmrComm.Start(3000);
-						while (socket.Available < loopDataLength && !tmrComm.timedout)
-						{
-							Thread.Sleep(10);
-						}
-						tmrComm.Stop();
-
-						if (socket.Available < loopDataLength)
-						{
-							cumulus.LogWarningMessage($"LOOP2: Expected data not available, expected 99 bytes, avaible = {socket.Available}");
-						}
-
-						int dataRead;
-						// Read the first 99 bytes of the buffer into the array
-						dataRead = socket.GetStream().Read(loopString, 0, loopDataLength);
-						if (dataRead != loopDataLength)
-						{
-							// did not get the 99 bytes requested
-							cumulus.LogWarningMessage($"LOOP2: Expected data not read, expected 99 bytes, read = {dataRead}");
-							continue;
-						}
+						result = CreateLoopReader(socket, "LOOP2").ReadPacket(1, out loopString);
 					}
 					catch (System.IO.IOException ex)
 					{
@@ -1950,14 +1906,18 @@ namespace CumulusMX.Stations
 					}
 				}
 
-				// Check it is a LOOP packet, starts with "LOO" and 5th byte == 1: LOOP2
-				if (!(loopString[0] == 'L' && loopString[1] == 'O' && loopString[2] == 'O' && Convert.ToByte(loopString[4]) == 1))
+				if (result == DavisLoopReader.Result.Cancelled || result == DavisLoopReader.Result.TimedOut)
+				{
+					return;
+				}
+
+				if (result == DavisLoopReader.Result.Invalid)
 				{
 					cumulus.LogDebugMessage("LOOP2: Invalid packet format");
 					continue;
 				}
 
-				if (!CrcOk(loopString))
+				if (result == DavisLoopReader.Result.CrcError)
 				{
 					cumulus.LogDebugMessage("LOOP2: Packet CRC invalid");
 					continue;
@@ -1965,8 +1925,6 @@ namespace CumulusMX.Stations
 
 				cumulus.LogDebugMessage("LOOP2: Data packet is good");
 				if (stop) return;
-
-				cumulus.LogDataMessage("LOOP2: Data - " + BitConverter.ToString(loopString));
 
 				// Allocate a structure for the data
 				var loopData = new VPLoop2Data();
@@ -3438,8 +3396,8 @@ namespace CumulusMX.Stations
 				try
 				{
 					tryCount++;
-					// Read the current character
-					var currChar = serialPort.ReadChar();
+					// Read the current byte - not ReadChar() as that converts everything above 0x7F to '?'
+					var currChar = serialPort.ReadByte();
 					switch (currChar)
 					{
 						case ACK:
@@ -3593,8 +3551,8 @@ namespace CumulusMX.Stations
 						// Read the time
 						do
 						{
-							// Read the current character
-							var ch = comport.ReadChar();
+							// Read the current byte - not ReadChar() as that converts everything above 0x7F to '?', which includes the year from 2028
+							var ch = comport.ReadByte();
 							readBuffer[bytesRead] = (byte) ch;
 							bytesRead++;
 						} while (bytesRead < 8);

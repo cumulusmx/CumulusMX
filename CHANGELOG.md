@@ -12,10 +12,30 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 
 ## [5.3.3 \[b5034\] - 2026-12-??][43]
 
-### Chnaged
+### Security
+
+- The PHP upload script `upload.php` has been hardened. **All users of PHP uploads should replace the copy on their web server with the new version** (remember to set your secret again)
+	- A failed signature check no longer returns the expected signature, which could have been used to upload any file without knowing the secret
+	- No files or folders are created until the request has been authenticated
+	- Fixed ways of escaping the script folder using `..` paths, absolute paths, and folders with a similar name to the script folder
+	- Signatures are now compared in constant time
+	- Uploaded data is limited to 10 MB, both as received and after decompression
+	- Server-side script and config files (.php, .phtml, .phar, .htaccess, .user.ini etc) can no longer be uploaded. If you upload your own PHP files via Extra Files, set `$blockScripts = false` in upload.php
+	- Debug output is only shown for authenticated requests, responses are sent as plain text, and new folders are created with 0755 permissions
+
+### Changed
 
 - The Neverin upload protocol has been updated to differentiate between sensors that provide a percentage value (Ecowitt), and an index 0-15 (Davis)
+- PHP uploads now require the upload script to confirm the file was written, a HTTP 200 response alone is no longer treated as success
+- `upload.php` now writes files atomically, so web visitors no longer see empty or partially written files, and uploads to the same file are serialised
+
+### Fixed
+
+- Davis VP2 (serial/USB and IP loggers): a LOOP packet that arrives late or in pieces no longer puts Cumulus MX out of sync with the console, or causes unnecessary reconnects
+- Davis VP2 (serial/USB loggers): the console clock would have been read as 1963 from the year 2028 onwards
 - Fix MX log file size and defaults from CumulusMX.runtimeconfig.json
+- `upload.php`: appending graph data no longer fails when a data series is new, or the first series is empty, and multi-line JSON files are read correctly
+- `upload.php`: writing an empty file is no longer reported as a failure
 
 ---
 
