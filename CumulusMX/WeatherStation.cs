@@ -7249,17 +7249,17 @@ namespace CumulusMX
 
 		public void CalculateWBGT(DateTime ts)
 		{
-			if (BlackGlobeTemp.HasValue && Pressure > 0)
+			if (BlackGlobeTemp.HasValue && (StationPressure > 0 || Pressure > 0))
 			{
 				var wbgt_c = MeteoLib.CalculateWetBulbeGlobeTemp(
 					ConvertUnits.UserTempToC(OutdoorTemperature),
 					ConvertUnits.UserTempToC(OutdoorDewpoint),
-					ConvertUnits.UserPressToHpa(Pressure),
+					ConvertUnits.UserPressToHpa(StationPressure),
 					ConvertUnits.UserTempToC(BlackGlobeTemp.Value)
 					);
 				wbgt_c = cumulus.Calib.WetBulb.Calibrate(wbgt_c);
 
-				DoWBGT(ConvertUnits.TempCToUser(wbgt_c), ts);
+				DoWBGT(cumulus.Calib.WetBulb.Calibrate(ConvertUnits.TempCToUser(wbgt_c)), ts);
 			}
 		}
 
@@ -10312,7 +10312,7 @@ namespace CumulusMX
 				var val0h = RecentDataDb.ExecuteScalar<double?>("select avg(OutsideTemp) from RecentData where Timestamp >= ? order by Timestamp", ts.AddMinutes(-10).ToUnixTime());
 
 				// Calculate "average" Temperature for the last 12 hours		
-				avgTemp = (val0h ?? OutdoorTemperature + val12h ?? OutdoorTemperature) / 2;
+				avgTemp = ((val0h ?? OutdoorTemperature) + (val12h ?? OutdoorTemperature)) / 2;
 			}
 			catch
 			{

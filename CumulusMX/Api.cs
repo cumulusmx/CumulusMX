@@ -49,6 +49,13 @@ namespace CumulusMX
 		private static readonly char[] separator = [':'];
 		private static readonly string htmlRootPath = Path.Combine(System.AppContext.BaseDirectory, "interface");
 
+		/// <summary>
+		/// The path of a file of the dashboard's, in folder of the interface folder. Null if the name from the URL isn't a plain
+		/// file name: one with a folder or a drive in it could be any file on the computer.
+		/// </summary>
+		private static string InterfaceFile(string name, params string[] folder) =>
+			Path.GetFileName(name) == name ? Path.Combine([htmlRootPath, .. folder, name]) : null;
+
 
 		// Get/Post Edit data
 
@@ -65,7 +72,7 @@ namespace CumulusMX
 			{
 				try
 				{
-					var file = Path.Combine(htmlRootPath, req);
+					var file = InterfaceFile(req);
 
 					if (File.Exists(file))
 					{
@@ -120,7 +127,7 @@ namespace CumulusMX
 
 				try
 				{
-					var file = Path.Combine(htmlRootPath, "js", req);
+					var file = InterfaceFile(req, "js");
 
 					if (File.Exists(file))
 					{
@@ -170,7 +177,7 @@ namespace CumulusMX
 
 				try
 				{
-					var file = Path.Combine(htmlRootPath, "json", req);
+					var file = InterfaceFile(req, "json");
 
 					if (File.Exists(file))
 					{
@@ -2146,7 +2153,7 @@ namespace CumulusMX
 			{
 				try
 				{
-					var file = Path.Combine(htmlRootPath, "ai2", req);
+					var file = InterfaceFile(req, "ai2");
 
 					if (File.Exists(file))
 					{
@@ -2192,7 +2199,7 @@ namespace CumulusMX
 
 				try
 				{
-					var file = Path.Combine(htmlRootPath, "ai2", "js", req);
+					var file = InterfaceFile(req, "ai2", "js");
 
 					if (File.Exists(file))
 					{

@@ -113,8 +113,9 @@ namespace CumulusMX
 
 				double humSqrd = humidity * humidity;
 
-				var result = FtoC(0 - 42.379 + (2.04901523 * tempF) + (10.14333127 * humidity) - (0.22475541 * tempF * humidity) - (0.00683783 * tempSqrd) - (0.05481717 * humSqrd) +
-					(0.00122874 * tempSqrd * humidity) + (0.00085282 * tempF * humSqrd) - (0.00000199 * tempSqrd * humSqrd));
+				// the equation and its adjustments are in Fahrenheit
+				var result = 0 - 42.379 + (2.04901523 * tempF) + (10.14333127 * humidity) - (0.22475541 * tempF * humidity) - (0.00683783 * tempSqrd) - (0.05481717 * humSqrd) +
+					(0.00122874 * tempSqrd * humidity) + (0.00085282 * tempF * humSqrd) - (0.00000199 * tempSqrd * humSqrd);
 
 				// Rothfusz adjustments
 				if ((humidity < 13) && (tempF >= 80) && (tempF <= 112))
@@ -126,7 +127,7 @@ namespace CumulusMX
 					result += ((humidity - 85) / 10.0) * ((87 - tempF) / 5.0);
 				}
 
-				return result;
+				return FtoC(result);
 			}
 		}
 
@@ -325,7 +326,7 @@ namespace CumulusMX
 		/// <returns>Vapour Pressure Deficit in hPa</returns>
 		public static double VapourPressureDeficit(double tempC, int humidity)
 		{
-			return SaturationVapourPressure2008(tempC) * (1 - humidity / 100);
+			return SaturationVapourPressure2008(tempC) * (1 - humidity / 100.0);
 		}
 
 		public static double CToF(double tempC)

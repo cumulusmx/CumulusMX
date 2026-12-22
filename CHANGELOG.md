@@ -10,6 +10,19 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 ---
 ---
 
+## [5.3.4 \[b5035\] - 2026-12-??][44]
+
+### Security
+
+- Anyone who could reach the Cumulus MX interface could read any file on its computer that Cumulus MX can read, including `Cumulus.ini` and `UniqueId.txt`, without the settings login. **All users should upgrade**, and if your interface can be reached from the internet, change the passwords you have entered in Cumulus MX
+
+### Fixed
+
+- Small fix Heat Index calculation - affects the extremes by 1C
+- Fix 24h temp used in SLP calculations
+
+---
+
 ## [5.3.3 \[b5034\] - 2026-12-15][43]
 
 ### Security
@@ -1821,3 +1834,4 @@ Initial release of Cumulus MX which now runs under Microsoft .NET 8.0 and remove
 [41]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5032
 [42]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5033
 [43]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5034
+[44]: https://github.com/cumulusmx/CumulusMX/releases/tag/b5035
