@@ -20,6 +20,7 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 
 - Small fix Heat Index calculation - affects the extremes by 1C
 - Fix 24h temp used in SLP calculations
+- Adds Storm Rain decoding to the Davis Cloud Station current data
 
 ---
 

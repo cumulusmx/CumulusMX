@@ -1477,6 +1477,24 @@ namespace CumulusMX.Stations
 											cumulus.LogExceptionMessage(ex, "DecodeCurrent: Error processing rain data");
 										}
 
+										try
+										{
+											if (data.rain_storm_clicks.HasValue && data.rain_storm_start_date.HasValue)
+											{
+												StormRain = ConvertRainClicksToUser(data.rain_storm_clicks.Value, cumulus.DavisOptions.RainGaugeType);
+												StartOfStorm = data.rain_storm_start_date.Value.LocalFromUnixTime();
+											}
+											else
+											{
+												cumulus.LogDebugMessage("DecodeCurrent: No rain storm values present");
+											}
+										}
+										catch (Exception ex)
+										{
+											cumulus.LogErrorMessage($"DecodeCurrent: Error processing rain storm values");
+											cumulus.LogDebugMessage($"DecodeCurrent: Exception: {ex.Message}");
+										}
+
 										// Pressure
 										/*
 											bar
