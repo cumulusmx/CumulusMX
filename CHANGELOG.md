@@ -21,6 +21,8 @@ Alternatively view it [online on GitHub](https://github.com/cumulusmx/CumulusMX/
 - Small fix Heat Index calculation - affects the extremes by 1C
 - Fix 24h temp used in SLP calculations
 - Adds Storm Rain decoding to the Davis Cloud Station current data
+- Ecowitt HTTP API station hanging at start-up during SD card catch-up, when the last record in one log file and the first record in the next fall in the same logging interval
+- Ecowitt HTTP API station SD card catch-up now skips a log file it cannot read and processes the others, and no longer retries forever if a file has a malformed header
 
 ---
 

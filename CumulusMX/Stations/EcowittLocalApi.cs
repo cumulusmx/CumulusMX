@@ -599,15 +599,14 @@ namespace CumulusMX.Stations
 			}
 
 			var mayBeMore = true;
-			var retries = 1;
 			var startUnixTime = startTime.ToUnixTime();
 
 			var url = $"http://{cumulus.Gw1000IpAddress}:81/" + fileName;
 
 			Cumulus.LogConsoleMessage("  Extracting data");
 
-			// Get the contents
-			do
+			// Get the contents, with one retry. A malformed header goes on to the retry
+			for (var retries = 1; retries >= 0; retries--)
 			{
 				try
 				{
@@ -624,14 +623,14 @@ namespace CumulusMX.Stations
 
 					// Check the header line first
 					line = await streamReader.ReadLineAsync(token);
-					var fields = line.Split(',');
+					var fields = line?.Split(',') ?? [];
 
 					if (fields.Length < 20)
 					{
 						cumulus.LogWarningMessage($"LocalApi.GetSdFileContents: File {fileName} header line is malformed");
 						cumulus.LogMessage("Header line = " + line);
 						// try again?
-						if (retries >= 0)
+						if (retries > 0)
 						{
 							cumulus.LogMessage("LocalApi.GetSdFileContents: Try and fetch the file again");
 						}
@@ -730,12 +729,11 @@ namespace CumulusMX.Stations
 					}
 				}
 
-				retries--;
 				if (retries > 0)
 				{
 					Utils.WaitWithCancellation(TimeSpan.FromMilliseconds(500), token);
 				}
-			} while (retries >= 0);
+			}
 
 			return null;
 		}

@@ -410,9 +410,18 @@ namespace CumulusMX.Stations
 			{
 				// do this until we are fully caught-up, or we have done it three times
 				var archiveRun = 0;
-				while (GetHistoricDataSdCard() && archiveRun < 3)
+
+				try
 				{
-					archiveRun++;
+					while (GetHistoricDataSdCard() && archiveRun < 3)
+					{
+						archiveRun++;
+					}
+				}
+				catch (Exception ex)
+				{
+					// This runs in a background task, so without this the error is lost and the station never starts
+					cumulus.LogExceptionMessage(ex, "Exception occurred processing SD card history data");
 				}
 			}
 			else if (string.IsNullOrEmpty(cumulus.EcowittApplicationKey) || string.IsNullOrEmpty(cumulus.EcowittUserApiKey) || string.IsNullOrEmpty(cumulus.EcowittMacAddress))
@@ -557,6 +566,12 @@ namespace CumulusMX.Stations
 
 				//var lines = localApi.GetSdFileContents(file, startTime, Program.ExitSystemToken).Result;
 				var result = localApi.GetSdFileContents(file, startTime, Program.ExitSystemToken).Result;
+				if (result == null)
+				{
+					// the request failed, catch up with what the other files hold
+					cumulus.LogWarningMessage($"GetHistoricDataSdCard: Unable to read file {file}, skipping it");
+					continue;
+				}
 				var lines = result.Item2;
 
 				// do we need to process the rest of the files (if any)?
@@ -597,7 +612,13 @@ namespace CumulusMX.Stations
 
 				foreach (var rec in data)
 				{
-					buffer.Add(rec.Key, rec.Value);
+					// The last record of one file and the first record of the next can both round down to the same interval.
+					// The files are processed newest first, so overwrite to keep the earlier record - the same as DataParser does within a file
+					if (!buffer.TryAdd(rec.Key, rec.Value))
+					{
+						cumulus.LogMessage($"GetHistoricDataSdCard: Duplicate record for {rec.Key.LocalFromUnixTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)} found in file {file}, using this earlier record");
+						buffer[rec.Key] = rec.Value;
+					}
 				}
 			}
 
@@ -632,6 +653,11 @@ namespace CumulusMX.Stations
 				Cumulus.LogConsoleMessage($"  Processing file {file}");
 
 				var result = localApi.GetSdFileContents(file, startTime, Program.ExitSystemToken).Result;
+				if (result == null)
+				{
+					cumulus.LogWarningMessage($"GetHistoricDataSdCard: Unable to read extra file {file}, skipping it");
+					continue;
+				}
 				var lines = result.Item2;
 
 				// do we need to process the rest of the files (if any)?
